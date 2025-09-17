@@ -1,0 +1,43 @@
+import sqlite3
+
+# Create Database
+con = sqlite3.connect("library.db")
+cur = con.cursor()
+
+# Create table if not exists
+cur.execute("""CREATE TABLE IF NOT EXISTS books (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                title TEXT,
+                author TEXT,
+                year INTEGER
+            )""")
+con.commit()
+
+# Functions
+def add_book(title, author, year):
+    cur.execute("INSERT INTO books (title, author, year) VALUES (?, ?, ?)", (title, author, year))
+    con.commit()
+
+def view_books():
+    cur.execute("SELECT * FROM books")
+    return cur.fetchall()
+
+def search_book(title):
+    cur.execute("SELECT * FROM books WHERE title LIKE ?", ('%' + title + '%',))
+    return cur.fetchall()
+
+def delete_book(book_id):
+    cur.execute("DELETE FROM books WHERE id=?", (book_id,))
+    con.commit()
+
+# Demo Run
+add_book("Python Basics", "John Smith", 2022)
+add_book("Data Structures", "Nisha Verma", 2021)
+
+print("All Books:", view_books())
+print("Search 'Python':", search_book("Python"))
+
+delete_book(1)
+print("After Deletion:", view_books())
+
+con.close()
